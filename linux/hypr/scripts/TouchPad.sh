@@ -1,32 +1,9 @@
 #!/bin/bash
-# /* ---- 💫 https://github.com/JaKooLit 💫 ---- */  ##
-# For disabling touchpad.
-# Edit the Touchpad_Device on ~/.config/hypr/UserConfigs/Laptops.conf according to your system
-# use hyprctl devices to get your system touchpad device name
-# source https://github.com/hyprwm/Hyprland/discussions/4283?sort=new#discussioncomment-8648109
-
-notif="$HOME/.config/swaync/images/ja.png"
-
-export STATUS_FILE="$XDG_RUNTIME_DIR/touchpad.status"
-
-enable_touchpad() {
-    printf "true" >"$STATUS_FILE"
-    notify-send -u low -i $notif  " Enabling" " touchpad"
-    hyprctl keyword '$TOUCHPAD_ENABLED' "true" -r
-}
-
-disable_touchpad() {
-    printf "false" >"$STATUS_FILE"
-    notify-send -u low -i $notif " Disabling" " touchpad"
-    hyprctl keyword '$TOUCHPAD_ENABLED' "false" -r
-}
-
-if ! [ -f "$STATUS_FILE" ]; then
-  enable_touchpad
-else
-  if [ $(cat "$STATUS_FILE") = "true" ]; then
-    disable_touchpad
-  elif [ $(cat "$STATUS_FILE") = "false" ]; then
-    enable_touchpad
-  fi
+# Device name must match lua/settings.lua.
+status_file="${XDG_RUNTIME_DIR:?}/touchpad.status"
+enabled=false
+if [[ -f "$status_file" && $(cat "$status_file") == false ]]; then enabled=true; fi
+if hyprctl eval "hl.device({ name = 'asue1209:00-04f3:319f-touchpad', enabled = $enabled })"; then
+    printf '%s' "$enabled" > "$status_file"
+    notify-send -u low "Touchpad" "$enabled"
 fi

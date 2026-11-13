@@ -1,33 +1,9 @@
 #!/bin/bash
-# /* ---- 💫 https://github.com/JaKooLit 💫 ---- */  ##
-# Game Mode. Turning off all animations
-
-notif="$HOME/.config/swaync/images/ja.png"
-SCRIPTSDIR="$HOME/.config/hypr/scripts"
-
-
-HYPRGAMEMODE=$(hyprctl getoption animations:enabled | awk 'NR==1{print $2}')
-if [ "$HYPRGAMEMODE" = 1 ] ; then
-    hyprctl --batch "\
-        keyword animations:enabled 0;\
-        keyword decoration:shadow:enabled 0;\
-        keyword decoration:blur:enabled 0;\
-        keyword general:gaps_in 0;\
-        keyword general:gaps_out 0;\
-        keyword general:border_size 1;\
-        keyword decoration:rounding 0"
-	
-	hyprctl keyword "windowrule opacity 1 override 1 override 1 override, ^(.*)$"
-    swww kill 
-    notify-send -e -u low -i "$notif" " Gamemode:" " enabled"
-    exit
+# Reload restores the user's configured appearance when leaving game mode.
+if [[ $(hyprctl -j getoption animations:enabled | jq -r '.int') == 1 ]]; then
+    hyprctl eval 'hl.config({ ["animations.enabled"] = false, ["decoration.shadow.enabled"] = false, ["decoration.blur.enabled"] = false, ["general.gaps_in"] = 0, ["general.gaps_out"] = 0, ["general.border_size"] = 1, ["decoration.rounding"] = 0 }); hl.window_rule({ name = "game-mode-opacity", match = { class = ".*" }, opacity = "1 override 1 override 1 override" })'
+    notify-send -u low "Game mode enabled"
 else
-	swww-daemon --format xrgb && swww img "$HOME/.config/rofi/.current_wallpaper" &
-	sleep 0.1
-	${SCRIPTSDIR}/WallustSwww.sh
-	sleep 0.5
-	${SCRIPTSDIR}/Refresh.sh	 
-    notify-send -e -u normal -i "$notif" " Gamemode:" " disabled"
-    exit
+    hyprctl reload
+    notify-send -u low "Game mode disabled"
 fi
-hyprctl reload

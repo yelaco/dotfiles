@@ -1,25 +1,20 @@
-#!/bin/bash
-# /* ---- 💫 https://github.com/JaKooLit 💫 ---- */  ##
+#!/usr/bin/env bash
+# ==================================================
+#  KoolDots (2026)
+#  Project URL: https://github.com/LinuxBeginnings
+#  License: GNU GPLv3
+#  SPDX-License-Identifier: GPL-3.0-or-later
+# ==================================================
 # Script for waybar layout or configs
 
 IFS=$'\n\t'
 
 # Define directories
-waybar_layouts="$HOME/.config/waybar/configs"
-waybar_config="$HOME/.config/waybar/config"
-SCRIPTSDIR="$HOME/.config/hypr/scripts"
-rofi_config="$HOME/.config/rofi/config-waybar-layout.rasi"
+waybar_layouts="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/waybar/configs"
+waybar_config="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/waybar/config"
+SCRIPTSDIR="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts"
+rofi_config="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/rofi/config-waybar-layout.rasi"
 msg=' 🎌 NOTE: Some waybar LAYOUT NOT fully compatible with some STYLES'
-
-# Function to display menu options
-menu() {
-    options=()
-    while IFS= read -r file; do
-        options+=("$(basename "$file")")
-    done < <(find -L "$waybar_layouts" -maxdepth 1 -type f -exec basename {} \; | sort )
-
-    printf '%s\n' "${options[@]}"
-}
 
 # Apply selected configuration
 apply_config() {
@@ -27,18 +22,45 @@ apply_config() {
     "${SCRIPTSDIR}/Refresh.sh" &
 }
 
-# Main function
 main() {
-    choice=$(menu | rofi -i -dmenu -config "$rofi_config" -mesg "$msg")
+    # Resolve current symlink target and basename
+    current_target=$(readlink -f "$waybar_config")
+    current_name=$(basename "$current_target")
 
-    if [[ -z "$choice" ]]; then
-        echo "No option selected. Exiting."
-        exit 0
-    fi
+    # Build sorted list of available layouts
+    mapfile -t options < <(
+        find -L "$waybar_layouts" -maxdepth 1 -type f -printf '%f\n' | sort
+    )
 
-    case $choice in
+    # Mark and locate the active layout
+    default_row=0
+    MARKER="👉"
+    for i in "${!options[@]}"; do
+        if [[ "${options[i]}" == "$current_name" ]]; then
+            options[i]="$MARKER ${options[i]}"
+            default_row=$i
+            break
+        fi
+    done
+
+    # Launch rofi with the annotated list, pre‑selecting the active row
+    "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts/RofiFocusedWallpaperLink.sh" >/dev/null 2>&1 || true
+    choice=$(printf '%s\n' "${options[@]}" \
+        | rofi -i -dmenu \
+               -config "$rofi_config" \
+               -mesg "$msg" \
+               -selected-row "$default_row"
+    )
+
+    # Exit if nothing chosen
+    [[ -z "$choice" ]] && { echo "No option selected. Exiting."; exit 0; }
+
+    # Strip marker before applying
+    choice=${choice#"$MARKER "}
+
+    case "$choice" in
         "no panel")
-            pgrep -x "waybar" && pkill waybar || true
+            pgrep -x "waybar" && { pkill -INT -x waybar || true; sleep 0.2; pkill -9 -x waybar || true; systemctl --user stop waybar.service >/dev/null 2>&1 || true; }
             ;;
         *)
             apply_config "$choice"

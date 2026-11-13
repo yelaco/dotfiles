@@ -1,30 +1,42 @@
-#!/bin/bash
-# /* ---- 💫 https://github.com/JaKooLit 💫 ---- */  ##
+#!/usr/bin/env bash
+# ==================================================
+#  KoolDots (2026)
+#  Project URL: https://github.com/LinuxBeginnings
+#  License: GNU GPLv3
+#  SPDX-License-Identifier: GPL-3.0-or-later
+# ==================================================
 # For Searching via web browsers
 
-# Define the path to the config file
-config_file=$HOME/.config/hypr/UserConfigs/01-UserDefaults.conf
+# Define the path to the config files
+lua_user_defaults=${XDG_CONFIG_HOME:-$HOME/.config}/hypr/UserConfigs/user_defaults.lua
+lua_sys_defaults=${XDG_CONFIG_HOME:-$HOME/.config}/hypr/lua/user_defaults.lua
 
-# Check if the config file exists
-if [[ ! -f "$config_file" ]]; then
-    echo "Error: Configuration file not found!"
+if ! command -v jq >/dev/null 2>&1; then
+    notify-send -u low "Rofi Search" "jq is required for URL encoding. Please install jq."
     exit 1
 fi
 
-# Process the config file in memory, removing the $ and fixing spaces
-config_content=$(sed 's/\$//g' "$config_file" | sed 's/ = /=/')
+Search_Engine=""
 
-# Source the modified content directly from the variable
-eval "$config_content"
+# 1. Check Lua user defaults
+if [[ -f "$lua_user_defaults" ]]; then
+    lua_engine=$(sed -nE 's/^[[:space:]]*KOOLDOTS_DEFAULTS\.(search_engine|Search_Engine)[[:space:]]*=[[:space:]]*["'\'']([^"'\'']+)["'\''][[:space:]]*(;?([[:space:]]*--.*)?)?$/\2/p' "$lua_user_defaults" | tail -n1)
+    [[ -n "$lua_engine" ]] && Search_Engine="$lua_engine"
+fi
 
-# Check if $term is set correctly
+# 2. Check Lua system defaults if still unset
+if [[ -z "$Search_Engine" && -f "$lua_sys_defaults" ]]; then
+    sys_engine=$(sed -nE 's/^[[:space:]]*KOOLDOTS_DEFAULTS\.(search_engine|Search_Engine)[[:space:]]*=[[:space:]]*["'\'']([^"'\'']+)["'\''][[:space:]]*(;?([[:space:]]*--.*)?)?$/\2/p' "$lua_sys_defaults" | tail -n1)
+    [[ -n "$sys_engine" ]] && Search_Engine="$sys_engine"
+fi
+
+# Fallback default
 if [[ -z "$Search_Engine" ]]; then
-    echo "Error: \$Search_Engine is not set in the configuration file!"
-    exit 1
+    Search_Engine="https://www.google.com/search?q={}"
 fi
 
 # Rofi theme and message
-rofi_theme="$HOME/.config/rofi/config-search.rasi"
+rofi_theme="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/rofi/config-search.rasi"
 msg='‼️ **note** ‼️ search via default web browser'
 
 # Kill Rofi if already running before execution
@@ -32,5 +44,18 @@ if pgrep -x "rofi" >/dev/null; then
     pkill rofi
 fi
 
-# Open Rofi and pass the selected query to xdg-open for Google search
-echo "" | rofi -dmenu -config "$rofi_theme" -mesg "$msg" | xargs -I{} xdg-open $Search_Engine
+# Open Rofi and pass the selected query to xdg-open for the configured search engine
+"${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts/RofiFocusedWallpaperLink.sh" >/dev/null 2>&1 || true
+query=$(printf '' | rofi -dmenu -config "$rofi_theme" -mesg "$msg")
+
+if [[ -z "$query" ]]; then
+    exit 0
+fi
+
+encoded_query=$(printf '%s' "$query" | jq -sRr @uri)
+if [[ "$Search_Engine" == *"{}"* ]]; then
+    search_url="${Search_Engine//\{\}/$encoded_query}"
+else
+    search_url="${Search_Engine}${encoded_query}"
+fi
+xdg-open "$search_url" >/dev/null 2>&1 &

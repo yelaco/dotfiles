@@ -3,17 +3,14 @@
 # Rofi menu for KooL Hyprland Quick Settings (SUPER SHIFT E)
 
 # Modify this config file for default terminal and EDITOR
-config_file="$HOME/.config/hypr/UserConfigs/01-UserDefaults.conf"
-
-tmp_config_file=$(mktemp)
-sed 's/^\$//g; s/ = /=/g' "$config_file" > "$tmp_config_file"
-source "$tmp_config_file"
+term="${TERMINAL:-kitty}"
+edit="${EDITOR:-nvim}"
 # ##################################### #
 
 # variables
 configs="$HOME/.config/hypr/configs"
 UserConfigs="$HOME/.config/hypr/UserConfigs"
-rofi_theme="$HOME/.config/rofi/config-edit.rasi"
+rofi_theme="$HOME/.config/hypr/rofi/config-edit.rasi"
 msg=' ⁉️ Choose what to do ⁉️'
 iDIR="$HOME/.config/swaync/images"
 scriptsDir="$HOME/.config/hypr/scripts"
@@ -53,16 +50,16 @@ main() {
     
     # Map choices to corresponding files
     case "$choice" in
-    	"view/edit User Defaults") file="$UserConfigs/01-UserDefaults.conf" ;;
-        "view/edit ENV variables") file="$UserConfigs/ENVariables.conf" ;;
-        "view/edit Window Rules") file="$UserConfigs/WindowRules.conf" ;;
-        "view/edit User Keybinds") file="$UserConfigs/UserKeybinds.conf" ;;
-        "view/edit User Settings") file="$UserConfigs/UserSettings.conf" ;;
-        "view/edit Startup Apps") file="$UserConfigs/Startup_Apps.conf" ;;
-        "view/edit Decorations") file="$UserConfigs/UserDecorations.conf" ;;
+    	"view/edit User Defaults") file="$HOME/.config/hypr/UserConfigs/user_defaults.lua" ;;
+        "view/edit ENV variables") file="$HOME/.config/hypr/lua/startup.lua" ;;
+        "view/edit Window Rules") file="$HOME/.config/hypr/lua/rules.lua" ;;
+        "view/edit User Keybinds") file="$HOME/.config/hypr/lua/keybinds.lua" ;;
+        "view/edit User Settings") file="$HOME/.config/hypr/lua/settings.lua" ;;
+        "view/edit Startup Apps") file="$HOME/.config/hypr/lua/startup.lua" ;;
+        "view/edit Decorations") file="$HOME/.config/hypr/lua/decorations.lua" ;;
         "view/edit Animations") file="$UserConfigs/UserAnimations.conf" ;;
-        "view/edit Laptop Keybinds") file="$UserConfigs/Laptops.conf" ;;
-        "view/edit Default Keybinds") file="$configs/Keybinds.conf" ;;
+        "view/edit Laptop Keybinds") file="$HOME/.config/hypr/lua/keybinds.lua" ;;
+        "view/edit Default Keybinds") file="$HOME/.config/hypr/lua/keybinds.lua" ;;
         "Choose Kitty Terminal Theme") $scriptsDir/Kitty_themes.sh ;;
         "Configure Monitors (nwg-displays)") 
             if ! command -v nwg-displays &>/dev/null; then
@@ -99,7 +96,7 @@ main() {
         "Choose Rofi Themes") $scriptsDir/RofiThemeSelector.sh ;;
         "Search for Keybinds") $scriptsDir/KeyBinds.sh ;;
         "Toggle Game Mode") $scriptsDir/GameMode.sh ;;
-        "Switch Dark-Light Theme") $scriptsDir/DarkLight.sh ;;
+        "Switch Dark-Light Theme") $scriptsDir/ThemeChanger.sh ;;
         *) return ;;  # Do nothing for invalid choices
     esac
 

@@ -1,45 +1,15 @@
 #!/bin/bash
-# /* ---- 💫 https://github.com/JaKooLit 💫 ---- */  ##
-# for changing Hyprland Layouts (Master or Dwindle) on the fly
-
-notif="$HOME/.config/swaync/images/ja.png"
-
-LAYOUT=$(hyprctl -j getoption general:layout | jq '.str' | sed 's/"//g')
-
-case $LAYOUT in
-"master")
-	hyprctl keyword general:layout dwindle
-	# hyprctl keyword unbind SUPER,J
-	# hyprctl keyword unbind SUPER,K
-	# hyprctl keyword bind SUPER,J,cyclenext
-	# hyprctl keyword bind SUPER,K,cyclenext,prev
-	hyprctl keyword bind SUPER,O,togglesplit
-	notify-send -e -u low -i "$notif" " Dwindle Layout"
-	;;
-"dwindle")
-	hyprctl keyword general:layout nstack
-	# hyprctl keyword unbind SUPER,J
-	# hyprctl keyword unbind SUPER,K
-	hyprctl keyword unbind SUPER,O
-	# hyprctl keyword bind SUPER,J,layoutmsg,cyclenext
-	# hyprctl keyword bind SUPER,K,layoutmsg,cycleprev
-	notify-send -e -u low -i "$notif" " Nstack Layout"
-	;;
-"nstack")
-	hyprctl keyword general:layout workspacelayout
-	# hyprctl keyword unbind SUPER,J
-	# hyprctl keyword unbind SUPER,K
-	# hyprctl keyword bind SUPER,J,layoutmsg,cyclenext
-	# hyprctl keyword bind SUPER,K,layoutmsg,cycleprev
-	notify-send -e -u low -i "$notif" "Default Workspace Layout"
-	;;
-"workspacelayout")
-	hyprctl keyword general:layout master
-	# hyprctl keyword unbind SUPER,J
-	# hyprctl keyword unbind SUPER,K
-	# hyprctl keyword bind SUPER,J,layoutmsg,cyclenext
-	# hyprctl keyword bind SUPER,K,layoutmsg,cycleprev
-	notify-send -e -u low -i "$notif" " Master Layout"
-	;;
-*) ;;
+# Support both the keyboard toggle and restored Waybar/palette helper commands.
+notify=true
+if [[ ${1:-} == --no-notify ]]; then notify=false; shift; fi
+layout=${1:-toggle}
+if [[ $layout == current ]]; then
+    hyprctl -j activeworkspace | jq -r '.tiledLayout // .tiled_layout // "dwindle"'
+    exit
+fi
+case "$layout" in
+    toggle|next|prev|dwindle|master|scrolling|monocle) ;;
+    *) printf 'Unknown layout: %s\n' "$layout" >&2; exit 1 ;;
 esac
+hyprctl eval "local ws = hl.get_active_workspace(); if ws then local layout = '$layout'; if layout == 'toggle' or layout == 'next' or layout == 'prev' then layout = ws.tiled_layout == 'master' and 'dwindle' or 'master' end; hl.workspace_rule({ workspace = ws.addressable_name, layout = layout }) end"
+if [[ $notify == true ]]; then notify-send -u low "Workspace layout changed"; fi
