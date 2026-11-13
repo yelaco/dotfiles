@@ -8,7 +8,10 @@ case $- in
 *) return ;;
 esac
 
-source ~/.local/share/blesh/ble.sh --noattach
+# Load the installed Bash line editor, if available.
+if [[ -r /usr/share/blesh/ble.sh && ! ${BLE_VERSION-} ]]; then
+    source /usr/share/blesh/ble.sh --noattach
+fi
 
 export STARSHIP_CONFIG=~/.config/starship/starship.toml
 eval "$(starship init bash)"
