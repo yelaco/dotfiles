@@ -1,0 +1,12 @@
+
+new_tab
+layout splits
+enabled_layouts splits,stack,grid,tall,horizontal,vertical
+set_layout_state {"pairs": {"one": 1, "two": 3}, "opts": {"split_axis": "horizontal", "equalize_on_window_close": "n", "proportional": "n"}, "class": "Splits", "all_windows": {"active_group_idx": 0, "active_group_history": [1, 3], "window_groups": [{"id": 1, "window_ids": [1]}, {"id": 3, "window_ids": [30]}]}, "last_used_layout": "splits"}
+cd /home/yelaco/.config/nvim
+
+launch 'kitty-unserialize-data={"id": 1}'
+focus
+launch 'kitty-unserialize-data={"id": 30}'
+
+focus_tab 0

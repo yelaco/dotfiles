@@ -1,0 +1,68 @@
+KITTY SHORTCUTS
+
+Choose a section with Ctrl+P/Ctrl+N. Page through it with PgUp/PgDn.
+Search with /. Close with q or Esc.
+
+CUSTOM SHORTCUTS
+Press Ctrl+A, release it, then press the key shown below.
+
+  Space           Open the Which Key menu
+  ?               Open this cheat sheet
+  c               New tab in the current directory
+  w               Pick a tab with a preview
+  Shift+W         Open Windows and Tabs management
+  n / p           Next / previous tab (Ctrl+N / Ctrl+P also work)
+  0–9             Go to a numbered tab
+  ,               Rename the current tab
+
+  % / "           Split side by side / top and bottom
+  h j k l / ↑↓←→  Focus a neighboring pane
+  o               Focus the next pane
+  z               Toggle pane zoom
+  x               Close the pane with confirmation
+
+  v               Browse scrollback
+  /               Search forward in scrollback
+  [ / ]           Jump to the previous / next shell prompt
+  f               Open the Copy and Links menu
+  y / Shift+F     Copy one / several visible words
+  u / Shift+U     Open a visible URL / find a URL in scrollback
+
+  Shift+P         Show or hide the floating terminal
+  Shift+S / s     Save / open a session layout
+  r               Reload Kitty configuration
+  Ctrl+A          Send Ctrl+A to the shell or running app
+
+CUSTOM SHORTCUTS WITHOUT THE PREFIX
+
+  Ctrl+Shift+H/J/K/L   Move between Kitty panes and Neovim splits
+  Super+`              Toggle the floating terminal in Hyprland
+
+WHICH KEY MENU
+Open with Ctrl+A, then Space. Press a letter or navigate with Ctrl+P/Ctrl+N.
+Enter runs the highlighted item. Backspace goes back. Esc closes the menu.
+Tab, pane, move, and session pickers preview the highlighted target. Use Ctrl+P/Ctrl+N
+to select a row and PgUp/PgDn to scroll the preview.
+
+  w               Manage tabs and desktop windows
+  p               Manage panes, resize them, or change the layout
+  b               Browse and search scrollback
+  y               Copy text and open links
+  s               Manage saved session layouts
+  a               Open the full Kitty command palette
+
+BUILT-IN KITTY SHORTCUTS
+
+  Ctrl+Shift+F3        Search all shortcuts and actions
+  Ctrl+Shift+F5        Reload Kitty configuration
+  Ctrl+Shift+T         New tab
+  Ctrl+Shift+N         New desktop window
+  Ctrl+Shift+W         Close the current pane
+  Ctrl+Shift+Q         Close the current tab
+  Ctrl+Shift+F7        Pick a pane by its on-screen label
+  Ctrl+Shift+F8        Swap with a pane you pick
+  Ctrl+Shift+R         Resize the current pane interactively
+  Ctrl+Shift+C / V     Copy / paste using the system clipboard
+  Ctrl+Shift+E         Pick a visible URL to open
+  Ctrl+Shift+G         Browse output from the last shell command
+  Ctrl+Shift+PgUp/PgDn Scroll one page up / down
