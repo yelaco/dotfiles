@@ -21,7 +21,7 @@ Press Ctrl+A, release it, then press the key shown below.
   z               Toggle pane zoom
   x               Close the pane with confirmation
 
-  v               Browse scrollback
+  v               Vim scrollback copy mode. Select with v / V / Ctrl+V and yank with y.
   /               Search forward in scrollback
   [ / ]           Jump to the previous / next shell prompt
   f               Open the Copy and Links menu
@@ -36,7 +36,8 @@ Press Ctrl+A, release it, then press the key shown below.
 CUSTOM SHORTCUTS WITHOUT THE PREFIX
 
   Ctrl+Shift+H/J/K/L   Move between Kitty panes and Neovim splits
-  Super+`              Toggle the floating terminal in Hyprland
+  Ctrl+Shift+Space     Show or hide the floating terminal
+  Super+`              Same floating terminal shortcut in Hyprland
 
 WHICH KEY MENU
 Open with Ctrl+A, then Space. Press a letter or navigate with Ctrl+P/Ctrl+N.

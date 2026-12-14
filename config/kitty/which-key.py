@@ -71,7 +71,7 @@ MENUS = {
         ('p', 'Previous layout', '!last_used_layout'),
     ),
     'Scrollback': (
-        ('v', 'Browse output', 'v'),
+        ('v', 'Select and copy output in Vim mode', 'v'),
         ('/', 'Search output', 'slash'),
         ('[', 'Jump to previous prompt', 'bracketleft'),
         (']', 'Jump to next prompt', 'bracketright'),
