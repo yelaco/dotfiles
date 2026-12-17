@@ -1,0 +1,18 @@
+{
+	"name": "Vimium C",
+	"@time": "12/17/2026, 3:16:52 PM",
+	"time": 1797495412064,
+	"environment": {
+		"extension": "2.13.1",
+		"platform": "linux",
+		"chromium": 159
+	},
+	"keyLayout": 2,
+	"keyMappings": [
+		"#!no-check",
+		"map J nextTab",
+		"map K previousTab",
+		""
+	],
+	"vimSync": true
+}
