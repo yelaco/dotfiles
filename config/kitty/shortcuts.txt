@@ -1,13 +1,14 @@
 KITTY SHORTCUTS
 
-Choose a section with Ctrl+P/Ctrl+N. Page through it with PgUp/PgDn.
-Search with /. Close with q or Esc.
+Choose a tab with ←/→, 1–5, or Ctrl+P/Ctrl+N. Page through it with PgUp/PgDn.
+Search with /. Close with q or Esc. Tab 5 (Aliases) lets you browse & insert shell aliases (Tab for category, / to filter, Enter / Ctrl+E to insert).
 
 CUSTOM SHORTCUTS
 Press Ctrl+A, release it, then press the key shown below.
 
   Space           Open the Which Key menu
   ?               Open this cheat sheet
+  a               Browse and search shell aliases
   c               New tab in the current directory
   w               Pick a tab with a preview
   Shift+W         Open Windows and Tabs management
@@ -50,6 +51,7 @@ to select a row and PgUp/PgDn to scroll the preview.
   b               Browse and search scrollback
   y               Copy text and open links
   s               Manage saved session layouts
+  A               Browse and search shell aliases
   a               Open the full Kitty command palette
 
 BUILT-IN KITTY SHORTCUTS

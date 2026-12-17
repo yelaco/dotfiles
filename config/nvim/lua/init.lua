@@ -1,5 +1,6 @@
 -- bootstrap lazy.nvim, LazyVim and your plugins
 require("config.lazy")
+require("config.kitty-navigation")
 
 -- setup catppuccin colorscheme
 require("catppuccin").setup({

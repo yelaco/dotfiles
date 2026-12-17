@@ -1,0 +1,12 @@
+# Machine-local overrides and secrets
+*.local
+.apikeyrc
+
+# OS & editor artifacts
+.DS_Store
+**/__pycache__/
+*.pyc
+
+# Backup files
+*.before-*
+*.bak

@@ -1,0 +1,56 @@
+# ~/.bashrc: executed by bash(1) for interactive non-login shells.
+
+# If not running interactively, don't do anything.
+case $- in
+*i*) ;;
+*) return ;;
+esac
+
+# Load ble.sh early (--noattach) so it can wrap shell initialization cleanly.
+# Managed fork: https://github.com/yelaco/ble.sh
+if [[ -z "${BLE_VERSION:-}" ]]; then
+  for _blesh_path in \
+    /usr/share/blesh/ble.sh \
+    "$HOME/.local/share/blesh/ble.sh" \
+    /usr/local/share/blesh/ble.sh; do
+    if [[ -r "$_blesh_path" ]]; then
+      source "$_blesh_path" --noattach
+      break
+    fi
+  done
+  unset _blesh_path
+fi
+
+# Resolve the directory containing this file (following symlinks portably).
+_bash_resolve_dir() {
+  local src="$1" dir
+  while [[ -L "$src" ]]; do
+    dir="$(cd -P -- "$(dirname -- "$src")" && pwd)"
+    src="$(readlink "$src")"
+    [[ "$src" == /* ]] || src="$dir/$src"
+  done
+  cd -P -- "$(dirname -- "$src")" && pwd
+}
+
+export BASH_CONFIG_DIR
+BASH_CONFIG_DIR="$(_bash_resolve_dir "${BASH_SOURCE[0]}")"
+unset -f _bash_resolve_dir
+
+# Load core configuration modules (00-89) in lexical order.
+for _bash_mod in "$BASH_CONFIG_DIR/conf.d/"[0-8][0-9]-*.bash; do
+  [[ -r "$_bash_mod" ]] && source "$_bash_mod"
+done
+
+# Load untracked user/machine-local secrets, aliases, and overrides before startup hooks.
+[[ -r "$HOME/.apikeyrc" ]] && source "$HOME/.apikeyrc"
+[[ -r "$HOME/.bash_aliases" ]] && source "$HOME/.bash_aliases"
+[[ -r "$HOME/.bashrc.local" ]] && source "$HOME/.bashrc.local"
+
+# Load startup hooks (90-99) after local overrides so feature flags take effect.
+for _bash_mod in "$BASH_CONFIG_DIR/conf.d/"9[0-9]-*.bash; do
+  [[ -r "$_bash_mod" ]] && source "$_bash_mod"
+done
+unset _bash_mod
+
+# Attach ble.sh at the very end of .bashrc.
+[[ ! ${BLE_VERSION-} ]] || ble-attach

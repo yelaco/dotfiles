@@ -20,6 +20,7 @@ MENUS = {
         ('"', 'Split top and bottom', 'shift+apostrophe'),
         ('P', 'Toggle floating terminal', 'shift+p'),
         ('?', 'Show shortcut cheat sheet', 'shift+slash'),
+        ('A', 'Browse shell aliases', 'a'),
         ('a', 'Search all Kitty actions', '!command_palette'),
     ),
     'Windows and tabs': (

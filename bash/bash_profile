@@ -1,0 +1,28 @@
+# ~/.bash_profile: executed by bash(1) for login shells.
+
+# Resolve the directory containing this file (following symlinks portably).
+_bash_resolve_dir() {
+  local src="$1" dir
+  while [[ -L "$src" ]]; do
+    dir="$(cd -P -- "$(dirname -- "$src")" && pwd)"
+    src="$(readlink "$src")"
+    [[ "$src" == /* ]] || src="$dir/$src"
+  done
+  cd -P -- "$(dirname -- "$src")" && pwd
+}
+
+export BASH_CONFIG_DIR
+BASH_CONFIG_DIR="$(_bash_resolve_dir "${BASH_SOURCE[0]}")"
+unset -f _bash_resolve_dir
+
+if [[ -r "$BASH_CONFIG_DIR/conf.d/00-env.bash" ]]; then
+  source "$BASH_CONFIG_DIR/conf.d/00-env.bash"
+fi
+
+if [[ -r "$HOME/.bash_profile.local" ]]; then
+  source "$HOME/.bash_profile.local"
+fi
+
+if [[ -n "${BASH_VERSION:-}" && -r "$HOME/.bashrc" ]]; then
+  source "$HOME/.bashrc"
+fi
