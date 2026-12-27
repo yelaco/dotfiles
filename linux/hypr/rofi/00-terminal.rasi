@@ -1,5 +1,5 @@
 /* Global Rofi runtime configuration overrides
- * Ensures terminal-based apps launched from drun/run use kitty instead of xterm.
+ * Use Kitty for terminal-based apps launched from drun/run.
  */
 configuration {
   terminal: "kitty";

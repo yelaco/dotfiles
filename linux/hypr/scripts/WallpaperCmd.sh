@@ -20,7 +20,7 @@ else
   WWW_DAEMON_ARGS=(--format xrgb)
 fi
 # One-time cache clear when migrating from swww to awww
-if [ "$WWW_CMD" = "awww" ]; then
+if [ "$WWW_CMD" = "awww" ] && [ "${WALLPAPER_SKIP_CACHE_MIGRATION:-0}" != 1 ]; then
   mkdir -p "$WWW_CACHE_DIR"
   if [ ! -f "$WWW_MIGRATION_MARKER" ]; then
     awww clear-cache >/dev/null 2>&1 || true

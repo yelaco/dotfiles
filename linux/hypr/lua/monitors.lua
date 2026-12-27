@@ -45,7 +45,49 @@ if not use_desktop then
     hl.workspace_rule({ workspace = "1", layout = "dwindle", default = true })
     return
 end
-entries("monitors.conf", "monitor", monitor)
+local main_output = "DP-3"
+local side_outputs = { ["HDMI-A-1"] = true, ["DP-2"] = true }
+-- Keep Movie mode through config reloads and reset it in a new session.
+local function movie_mode_file()
+    local runtime = os.getenv("XDG_RUNTIME_DIR")
+    local instance = os.getenv("HYPRLAND_INSTANCE_SIGNATURE")
+    return runtime and instance and (runtime .. "/hypr/" .. instance .. "/movie-mode")
+end
+local movie_mode_path = movie_mode_file()
+local movie_mode = movie_mode_path and read(movie_mode_path) == "on"
+
+entries("monitors.conf", "monitor", function(p)
+    if not (movie_mode and side_outputs[p[1]]) then
+        monitor(p)
+    end
+end)
+if movie_mode then
+    for output in pairs(side_outputs) do
+        hl.monitor({ output = output, disabled = true })
+    end
+end
+
+hl.bind("SUPER + CTRL + M", function()
+    local movie_mode_path = movie_mode_file()
+    if not movie_mode_path then return end
+    if read(movie_mode_path) == "on" then
+        if not os.remove(movie_mode_path) then return end
+        hl.exec_cmd([[hyprctl reload && "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts/WallpaperDaemon.sh" --restore-outputs HDMI-A-1 DP-2]])
+        return
+    else
+        if not hl.get_monitor(main_output) then
+            hl.exec_cmd([[notify-send "Movie mode" "The ASUS main display is unavailable."]])
+            return
+        end
+        local state = io.open(movie_mode_path, "w")
+        if not state then return end
+        local written = state:write("on\n")
+        local saved = state:close()
+        if not written or not saved then return end
+    end
+    hl.exec_cmd("hyprctl reload")
+end, { description = "Toggle Movie mode" })
+
 entries("UserConfigs/LaptopDisplay.conf", "monitor", monitor)
 -- Workspace defaults; the portrait display uses equal-height rows.
 hl.workspace_rule({ workspace = "1", layout = "dwindle" })
@@ -61,4 +103,4 @@ entries("workspaces.conf", "workspace", function(p)
 end)
 
 -- Apply equal rows to every normal workspace shown on the portrait monitor.
-hl.workspace_rule({ workspace = "m[DP-2] s[false]", layout = "lua:equal-rows" })
+hl.workspace_rule({ workspace = "m[HDMI-A-1] s[false]", layout = "lua:equal-rows" })

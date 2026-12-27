@@ -1,4 +1,5 @@
-dofile(os.getenv("HOME") .. "/.config/hypr/UserConfigs/user_defaults.lua")
+local config_home = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
+dofile(config_home .. "/hypr/UserConfigs/user_defaults.lua")
 -- Migrated for Hyprland 0.57.1. Edit this Lua file for future changes.
 hl.env("GDK_BACKEND", "wayland,x11,*")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")

@@ -109,12 +109,16 @@ hl.bind("SUPER + CTRL + F6", hl.dsp.exec_cmd("~/.config/hypr/scripts/ScreenShot.
 hl.bind("SUPER + ALT + F6", hl.dsp.exec_cmd("~/.config/hypr/scripts/ScreenShot.sh --in10"))
 hl.bind("ALT + F6", hl.dsp.exec_cmd("~/.config/hypr/scripts/ScreenShot.sh --active"))
 -- UserConfigs/UserKeybinds.conf
+local terminal = KOOLDOTS_DEFAULTS.term or "kitty"
+local floating_terminal = "kitten quick-access-terminal --detach"
 hl.bind("SUPER + D", hl.dsp.exec_cmd("~/.config/hypr/scripts/RofiLauncher.sh"))
 hl.bind("SUPER + B", hl.dsp.exec_cmd("xdg-open \"https://\""))
 hl.bind("SUPER + A", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle-qs-hyprview.sh"))
-hl.bind("SUPER + Return", hl.dsp.exec_cmd("kitty"))
+hl.bind("SUPER + Return", hl.dsp.exec_cmd(terminal))
+hl.bind("SUPER + grave", hl.dsp.exec_cmd(floating_terminal))
+hl.bind("CTRL + SHIFT + space", hl.dsp.exec_cmd(floating_terminal))
 hl.bind("SUPER + E", hl.dsp.exec_cmd("thunar"))
-hl.bind("SUPER + ALT + Return", hl.dsp.exec_cmd("kitty yazi"))
+hl.bind("SUPER + ALT + Return", hl.dsp.exec_cmd(terminal .. " -e yazi"))
 hl.bind("SUPER + ALT + M", hl.dsp.exec_cmd("spotify"))
 hl.bind("SUPER + h", hl.dsp.focus({ direction = "left" }))
 hl.bind("SUPER + l", hl.dsp.focus({ direction = "right" }))
@@ -150,7 +154,7 @@ hl.bind("SUPER + ALT + SPACE", function()
         hl.dispatch(hl.dsp.window.float({ window = window, action = float and "enable" or "disable" }))
     end
 end)
-hl.bind("SUPER + SHIFT + Return", hl.dsp.exec_cmd("kitty", { float = true, move = "monitor_w*0.15 monitor_h*0.05", size = "monitor_w*0.7 monitor_h*0.6" }))
+hl.bind("SUPER + SHIFT + Return", hl.dsp.exec_cmd(terminal, { float = true, move = "monitor_w*0.15 monitor_h*0.05", size = "monitor_w*0.7 monitor_h*0.6" }))
 hl.bind("SUPER + ALT + mouse_down", function()
     hl.config({ ["cursor.zoom_factor"] = math.max(1, (hl.get_config("cursor.zoom_factor") or 1) * 2) })
 end)

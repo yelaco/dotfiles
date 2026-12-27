@@ -343,3 +343,19 @@ window#waybar.empty #window {
 #submap {
   margin-right: 8px;
 }
+
+window#waybar.portrait * {
+  font-size: 12px;
+}
+
+window#waybar.portrait .modules-left label,
+window#waybar.portrait .modules-center label,
+window#waybar.portrait .modules-right label {
+  padding-left: 3px;
+  padding-right: 3px;
+}
+
+window#waybar.portrait #workspaces button {
+  padding-left: 3px;
+  padding-right: 3px;
+}

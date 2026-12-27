@@ -1,6 +1,6 @@
 #!/bin/bash
 # Source this file once to update ~/.bashrc and this shell's environment.
-# Defaults go before the early return and automatic exec tmux.
+# Defaults go before the early return for non-interactive shells.
 if python3 - <<'PY'
 from pathlib import Path
 from datetime import datetime
@@ -21,10 +21,5 @@ then
     export EDITOR=nvim
     export VISUAL=nvim
     export TERMINAL=kitty
-    if [[ -n ${TMUX:-} ]]; then
-        tmux set-environment -g EDITOR nvim
-        tmux set-environment -g VISUAL nvim
-        tmux set-environment -g TERMINAL kitty
-    fi
     hyprctl reload
 fi

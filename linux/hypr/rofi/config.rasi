@@ -16,7 +16,7 @@
 /* ---- Global Configuration Fonts ---- */
 @import "~/.config/hypr/rofi/0-shared-fonts.rasi"
 
-/* Force kitty as terminal for Terminal=true apps and run-shell */
+/* Default terminal for Terminal=true apps and run-shell */
 @import "~/.config/hypr/rofi/00-terminal.rasi"
 
 /* note: Main themes in ~/.config/hypr/rofi/themes */

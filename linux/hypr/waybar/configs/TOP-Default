@@ -1,62 +1,47 @@
 /* ---- 💫 https://github.com/LinuxBeginnings 💫 ---- */
 
 // ### DEFAULT - Top ### //
-{
-"include": [
-  "$HOME/.config/hypr/waybar/Modules",
-  "$HOME/.config/hypr/waybar/ModulesWorkspaces",
-  "$HOME/.config/hypr/waybar/ModulesCustom",
-  "$HOME/.config/hypr/waybar/ModulesGroups",
-  "$HOME/.config/hypr/waybar/UserModules",
-  ],
-"layer": "top",
-//"mode": "dock",
-"exclusive": true,
-"passthrough": false,
-"position": "top",
-"spacing": 3,
-"fixed-center": true,
-"ipc": true,
-"margin-top": 3,
-"margin-left": 8,
-"margin-right": 8,
-
-"modules-left": [
-	"custom/separator#blank",
-	"custom/hypr_layout",
-	"custom/separator#blank",
-	"custom/cava_mviz",
-	"custom/separator#blank",
-	"custom/playerctl",
-	"custom/separator#blank_2",
-	"hyprland/window",
-	],
-
-"modules-center": [
-	"hyprland/submap",
-	"group/app_drawer",
-	"custom/separator#blank",
-	"group/notify",
-	"custom/separator#dot-line",
-	"hyprland/workspaces#rw",
-	"clock",
-	"custom/separator#dot-line",
-	"custom/weather2",
-	"custom/separator#dot-line",
-	"idle_inhibitor",	
-	"custom/hint",	
-	],
-
-"modules-right": [
-	"tray",
-	"network#speed",
-	"custom/separator#dot-line",
-	"group/mobo_drawer",
-	"custom/separator#line",  
-	"group/audio",
-	"custom/separator#dot-line", 
-	"custom/nightlight",
-	"custom/separator#dot-line", 
-	"group/status",
-	],
-}
+[
+  {
+    "output": ["!HDMI-A-1", "*"],
+    "include": "$HOME/.config/hypr/waybar/TopDefault"
+  },
+  {
+    "output": "HDMI-A-1",
+    "name": "portrait",
+    "fixed-center": false,
+    "spacing": 1,
+    "include": "$HOME/.config/hypr/waybar/TopDefault",
+    "modules-right": [
+      "tray",
+      "group/portrait-stats",
+      "custom/separator#line",
+      "group/audio",
+      "custom/separator#dot-line",
+      "custom/nightlight",
+      "custom/separator#dot-line",
+      "group/status"
+    ],
+    "group/portrait-stats": {
+      "orientation": "inherit",
+      "drawer": {
+        "transition-duration": 200,
+        "transition-left-to-right": false
+      },
+      "modules": [
+        "custom/portrait-stats",
+        "network#speed",
+        "temperature",
+        "cpu",
+        "power-profiles-daemon",
+        "memory",
+        "disk"
+      ]
+    },
+    "custom/portrait-stats": {
+      "format": "󰓅",
+      "tooltip": true,
+      "tooltip-format": "Network and system stats"
+    }
+  }
+]

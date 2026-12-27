@@ -8,6 +8,9 @@
 # Start wallpaper daemon, preferring awww with swww fallback
 
 SCRIPTSDIR="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts"
+if [ "${1:-}" = "--restore-outputs" ]; then
+  WALLPAPER_SKIP_CACHE_MIGRATION=1
+fi
 # shellcheck source=/dev/null
 . "$SCRIPTSDIR/WallpaperCmd.sh"
 
@@ -139,10 +142,25 @@ apply_wallpaper_for_monitor() {
 
   if [ -n "$wallpaper_path" ] && [ -f "$wallpaper_path" ]; then
     local resize_mode
-    resize_mode="$(wallpaper_resize_mode "$wallpaper_path" "$monitor")"
+    case "$wallpaper_path" in
+      "${XDG_DATA_HOME:-$HOME/.local/share}/hypr-panorama/"*) resize_mode=no ;;
+      *) resize_mode="$(wallpaper_resize_mode "$wallpaper_path" "$monitor")" ;;
+    esac
+    if [ "${2:-}" = "restore" ]; then
+      local error
+      # The output can take a moment to become available to the Wayland client.
+      for _ in {1..40}; do
+        if error="$("$WWW_CMD" img -o "$monitor" --resize "$resize_mode" --transition-type none "$wallpaper_path" 2>&1)"; then
+          return 0
+        fi
+        sleep 0.1
+      done
+      printf 'Could not restore wallpaper on %s: %s\n' "$monitor" "$error" >&2
+      return 1
+    fi
     if ! "$WWW_CMD" img -o "$monitor" --resize "$resize_mode" "$wallpaper_path" >/dev/null 2>&1; then
       sleep 0.3
-      "$WWW_CMD" img -o "$monitor" --resize "$resize_mode" "$wallpaper_path" >/dev/null 2>&1 &
+      "$WWW_CMD" img -o "$monitor" --resize "$resize_mode" "$wallpaper_path" >/dev/null 2>&1 || return 1
     fi
     printf '%s\n' "$wallpaper_path"
     return 0
@@ -150,6 +168,15 @@ apply_wallpaper_for_monitor() {
 
   return 1
 }
+
+if [ "${1:-}" = "--restore-outputs" ]; then
+  shift
+  restore_status=0
+  for monitor in "$@"; do
+    apply_wallpaper_for_monitor "$monitor" restore || restore_status=1
+  done
+  exit "$restore_status"
+fi
 
 applied_wallpaper=""
 while read -r monitor; do
