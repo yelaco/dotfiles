@@ -6,7 +6,7 @@ Instructions for AI coding agents installing, verifying, or modifying `yelaco/do
 
 | Path | Purpose | Managed by `bash/install.sh`? |
 | --- | --- | --- |
-| [`bash/`](bash/README.md) | Unified, modular Bash config (`bashrc`, `bash_profile`, `bash_logout`, `blerc`, `completions/`, `conf.d/*.bash`) and [`bash/install.sh`](bash/install.sh) | Yes (`$HOME` symlinks) |
+| [`bash/`](bash/README.md) | Unified, modular Bash config (`bashrc`, `bash_profile`, `bash_logout`, `blerc`, `completions/`, `conf.d/*.bash`), [`bash/install.sh`](bash/install.sh), and [`bash/update.sh`](bash/update.sh) | Yes (`$HOME` symlinks) |
 | `config/starship/` | Starship prompt config (`starship.toml`, Catppuccin Mocha) | Yes (`~/.config/starship`) |
 | `config/eza/` | `eza` Catppuccin Mocha theme (`theme.yml`) | Yes (`~/.config/eza`) |
 | `config/kitty/` | Kitty terminal config, Catppuccin Mocha theme, Which-Key, session/window pickers, and alias browser kittens | Yes (`~/.config/kitty`) |
@@ -126,3 +126,50 @@ cd ~/dotfiles
 - **Preserve `ble.sh` load order in `bash/bashrc`**: `source .../ble.sh --noattach` must stay immediately after the interactive guard at the top, and `[[ ! ${BLE_VERSION-} ]] || ble-attach` must stay on the very last line.
 - **Kitty kitten convention**: Kitty executes kittens without `__file__` in globals. Any kitten loading sibling files must resolve paths via `kitty.constants.config_dir` first, with `__file__` only as an optional fallback.
 - **Never `git push` automatically**: leave repo changes clean for user review unless explicitly asked to commit/push.
+
+## 5. Agent Update Playbook
+
+Follow this inspect-then-apply workflow whenever the user asks to update dotfiles, forked plugins, themes, Neovim plugins, or CLI tools:
+
+1. **Preview first (`--dry-run`)**:
+
+   ```bash
+   cd ~/dotfiles
+   ./bash/update.sh --dry-run --all    # add --headless on servers without Kitty
+   ```
+
+   Report which scopes have updates available before making changes.
+
+2. **Apply requested updates**:
+   - Safe non-sudo default (`--dotfiles`, `--forks`, `--plugins`, `--theme`):
+
+     ```bash
+     ./bash/update.sh
+     ```
+
+   - Full update including Neovim plugins (`+Lazy! sync`) and OS packages (`--all`):
+
+     ```bash
+     ./bash/update.sh --all              # or pass --headless on servers
+     ```
+
+   - Individual scopes can be combined as needed: `--dotfiles`, `--forks`, `--plugins`, `--theme`, `--nvim`, `--tools`.
+
+3. **Handle diverged GitHub forks safely**:
+   - `update.sh --forks` uses non-destructive `gh repo sync` (never `--force`).
+   - If a fork (`yelaco/Awesome-Bash-Aliases` or `yelaco/ble.sh`) has diverged from upstream, do **not** force-sync. Inspect the commits first:
+
+     ```bash
+     git -C ~/.awesome-bash-alias fetch upstream
+     git -C ~/.awesome-bash-alias log --oneline HEAD..upstream/master
+     ```
+
+     Ask the user whether to merge, rebase, or force-reset before proceeding.
+
+4. **Arch Linux upgrade rule**:
+   - On Arch (`pacman`), `--tools` always runs a full `sudo pacman -Syu` — never perform partial upgrades (`pacman -Sy <pkg>`).
+
+5. **Post-update verification & lockfile review**:
+   - Confirm `./bash/install.sh --check` exits `0` (`All checks passed.`).
+   - Run the interactive Bash smoke test from Section 3 Step 5.
+   - Review `git -C ~/dotfiles diff` for any updated tracked files (e.g., `config/nvim/lazy-lock.json` or `config/eza/theme.yml`), summarize what changed, and ask or wait for user approval before committing or pushing.

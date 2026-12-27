@@ -5,7 +5,7 @@ Personal cross-platform dotfiles for Linux, WSL, and macOS, designed for both on
 ## Repository Layout
 
 - [`AGENTS.md`](AGENTS.md) — Step-by-step installation, drift-check, and verification playbook for AI coding agents
-- [`bash/`](bash/README.md) — Unified, modular Bash configuration (`bashrc`, `bash_profile`, `bash_logout`, `blerc`, `completions/`, `conf.d/*.bash`) and strict installer [`bash/install.sh`](bash/install.sh)
+- [`bash/`](bash/README.md) — Unified, modular Bash configuration (`bashrc`, `bash_profile`, `bash_logout`, `blerc`, `completions/`, `conf.d/*.bash`), [`bash/install.sh`](bash/install.sh), and [`bash/update.sh`](bash/update.sh)
 - `config/` — Shared XDG app configs:
   - **Linked by `bash/install.sh`**: `starship`, `eza` (Catppuccin Mocha), `kitty` (custom kittens + Catppuccin Mocha), `nvim` (LazyVim + Kitty navigation)
   - **Additional configs**: `alacritty`, `foot`, `opencode`, `sddm`, `spicetify`, `vimiumc`, `yazi`, `zathura`, `zed`
@@ -46,6 +46,21 @@ On headless Linux servers or SSH boxes without a GUI, pass `--headless`:
 Point your coding agent (Antigravity, Claude Code, Codex, etc.) at [`AGENTS.md`](AGENTS.md):
 
 > Clone `https://github.com/yelaco/dotfiles` to `~/dotfiles` and follow `AGENTS.md` to inspect this machine, install dependencies, link configs, and verify the setup.
+
+## Updating (Human & Agent)
+
+Use [`bash/update.sh`](bash/update.sh) to preview and apply updates safely:
+
+```bash
+cd ~/dotfiles
+./bash/update.sh --dry-run --all   # preview updates across all scopes
+./bash/update.sh                   # safe non-sudo: --dotfiles --forks --plugins --theme
+./bash/update.sh --all             # full update (+ --nvim and --tools)
+```
+
+To let a coding agent handle updates and verify everything for you:
+
+> In `~/dotfiles`, follow Section 5 of `AGENTS.md`: run `./bash/update.sh --dry-run --all`, report what can be updated, apply the updates, verify with `./bash/install.sh --check`, and show `git diff` before committing anything.
 
 ## What `bash/install.sh` Manages
 

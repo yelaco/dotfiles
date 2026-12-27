@@ -55,6 +55,7 @@ Options:
   (default)     Run all 4 phases strictly
   --headless    Do not require kitty binary (still symlinks configs)
   --links-only  Only install/update \$HOME and ~/.config symlinks
+  --plugins-only Install or update the forked Bash plugins only
   --update      Pull clean fork updates for plugins and rebuild user ble.sh
   --dry-run     Print planned actions without modifying files or installing
   --check       Verify required tools, plugins, symlinks, syntax, and configs
@@ -479,6 +480,7 @@ check_setup() {
     "$SCRIPT_DIR/bash_logout" \
     "$SCRIPT_DIR/blerc" \
     "$SCRIPT_DIR/install.sh" \
+    "$SCRIPT_DIR/update.sh" \
     "$SCRIPT_DIR/conf.d/"*.bash; do
     if bash -n "$script_file"; then
       echo "OK       bash -n $script_file"
@@ -540,6 +542,9 @@ main() {
     --headless)
       headless=1
       ;;
+    --plugins-only)
+      mode="plugins"
+      ;;
     --check)
       mode="check"
       ;;
@@ -569,6 +574,9 @@ main() {
     if [[ "$links_only" -eq 0 && "$dry_run" -eq 0 ]]; then
       check_setup "$headless"
     fi
+    ;;
+  plugins)
+    ensure_required_plugins "$dry_run" "$update"
     ;;
   uninstall)
     uninstall_links

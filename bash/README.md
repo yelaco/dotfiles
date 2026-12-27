@@ -20,7 +20,8 @@ bash/
 │   ├── 50-aliases.bash  # dircolors, ls/grep fallbacks, alert, nvim & system aliases
 │   ├── 60-input.bash    # vi mode, stty/readline keyseq timeout
 │   └── 90-startup.bash  # fastfetch startup hook
-└── install.sh           # Strict 4-phase installer, checker, uninstaller
+├── install.sh           # Strict 4-phase installer, checker, uninstaller
+└── update.sh            # Safe updater for dotfiles, forks, plugins, theme, nvim, tools
 ```
 
 ## Quick Bootstrap
@@ -37,6 +38,17 @@ cd ~/dotfiles
 ```
 
 `install.sh` enforces a strict gated flow: it installs/verifies all required tools (`git`, `starship`, `eza`, `nvim`, `fastfetch`, and `kitty` on non-headless/non-WSL hosts) and forked plugins (`yelaco/Awesome-Bash-Aliases`, `yelaco/ble.sh`) **first**—aborting if anything is missing—before symlinking `$HOME` Bash files and `~/.config/{starship,eza,kitty,nvim}`. Existing files or directories replaced during install are backed up into `${XDG_STATE_HOME:-$HOME/.local/state}/bash-dotfiles-backup/<timestamp>/`.
+
+## Updating
+
+```bash
+cd ~/dotfiles
+./bash/update.sh --dry-run --all   # preview all available updates
+./bash/update.sh                   # safe non-sudo: --dotfiles --forks --plugins --theme
+./bash/update.sh --all             # full update (+ --nvim and --tools)
+```
+
+Scope flags can also be run individually (`--dotfiles`, `--forks`, `--plugins`, `--theme`, `--nvim`, `--tools`), with optional `--headless` and `--no-check`.
 
 ## Machine-Local Overrides (Untracked)
 
