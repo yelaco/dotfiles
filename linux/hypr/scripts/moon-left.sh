@@ -16,4 +16,5 @@ target="$setdir/left-up-$up.png"
 if ((up==0)); then target="$src"; else render "$target"; fi
 awww img -o HDMI-A-1 --resize no --transition-type none "$target"
 ln -sfnT "$target" "$links/.current_wallpaper_HDMI-A-1"
+"$(dirname "$0")/SyncLoginWallpaper.sh" HDMI-A-1 || echo "SDDM wallpaper sync failed" >&2
 echo "Left wallpaper raised $up pixels from the original."

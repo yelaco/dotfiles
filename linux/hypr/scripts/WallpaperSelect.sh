@@ -186,6 +186,7 @@ apply_image_wallpaper() {
   # Persist per-monitor wallpaper selection
   mkdir -p "$(dirname "$per_monitor_wallpaper_current")" "$(dirname "$per_monitor_wallpaper_link")"
   ln -sf "$image_path" "$per_monitor_wallpaper_link" || true
+  "$SCRIPTSDIR/SyncLoginWallpaper.sh" "$focused_monitor" || echo "SDDM wallpaper sync failed" >&2
   cp -f "$image_path" "$per_monitor_wallpaper_current" || true
   mkdir -p "$(dirname "$per_monitor_wallpaper_base")"
   cp -f "$image_path" "$per_monitor_wallpaper_base" || true

@@ -16,6 +16,7 @@ REPO_DIR="$(cd -P -- "$SCRIPT_DIR/.." && pwd)"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 BACKUP_ROOT="${XDG_STATE_HOME:-$HOME/.local/state}/bash-dotfiles-backup"
 BACKUP_DIR=""
+PANORAMA="$REPO_DIR/config/sddm/panorama/manage.sh"
 
 AWESOME_ALIAS_REPO="${AWESOME_ALIAS_REPO:-https://github.com/yelaco/Awesome-Bash-Aliases.git}"
 AWESOME_ALIAS_UPSTREAM="https://github.com/ctrlaltvikas/Awesome-Bash-Aliases.git"
@@ -63,8 +64,9 @@ configure_hypr_links() {
     fi
   done
 
-  # Only retain DP-3-only controls on a desktop already using that layout.
-  if [[ -f "$root/hyprlock.conf" ]] && cmp -s "$root/hyprlock.conf" "$src/hyprlock-desktop.conf"; then
+  # Select the calibrated lock screen only when the desktop layout is known.
+  if (( panorama )) || { (( ! sddm )) && [[ -f "$root/hyprlock.conf" ]] &&
+      cmp -s "$root/hyprlock.conf" "$src/hyprlock-desktop.conf"; }; then
     lock=hyprlock-desktop.conf
   fi
   for path in "${paths[@]}"; do
@@ -86,6 +88,7 @@ Strict 4-phase dotfiles installer from $SCRIPT_DIR:
 Options:
   (default)     Run all 4 phases strictly
   --hypr        Include selective ~/.config/hypr links (install, check, uninstall)
+  --sddm        Include Hyprland and desktop SDDM panorama (install/check)
   --headless    Do not require kitty binary (still symlinks configs)
   --links-only  Only install/update \$HOME and ~/.config symlinks
   --plugins-only Install or update the forked Bash plugins only
@@ -558,6 +561,9 @@ check_setup() {
   done
 
   echo ""
+  if (( sddm )); then
+    "$PANORAMA" check || failures=$((failures + 1))
+  fi
   echo "-- Optional Secrets --"
   if [[ -r "$HOME/.apikeyrc" ]]; then
     echo "FOUND    ~/.apikeyrc"
@@ -579,7 +585,7 @@ main() {
   local dry_run=0
   local links_only=0
   local update=0
-  local headless=0 hypr=0
+  local headless=0 hypr=0 sddm=0 panorama=0
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -591,6 +597,9 @@ main() {
       ;;
     --update)
       update=1
+      ;;
+    --sddm)
+      sddm=1
       ;;
     --hypr)
       hypr=1
@@ -620,6 +629,18 @@ main() {
     shift
   done
 
+  if (( sddm )); then
+    if [[ "$mode" != install && "$mode" != check ]] || (( links_only || headless )); then
+      echo "Use --sddm for a full desktop install or check. To roll back only SDDM, run $PANORAMA undo." >&2
+      return 2
+    fi
+    hypr=1
+    if "$PANORAMA" detect; then
+      panorama=1
+    fi
+    if [[ "$mode" == install ]]; then "$PANORAMA" plan; fi
+  fi
+
   if (( hypr )) && [[ "$mode" != plugins ]]; then
     configure_hypr_links
     if [[ "$mode" == install ]]; then
@@ -640,6 +661,7 @@ main() {
       ensure_required_plugins "$dry_run" "$update"
     fi
     install_all_links "$dry_run"
+    if (( panorama && ! dry_run )); then "$PANORAMA" install; fi
     if [[ "$links_only" -eq 0 && "$dry_run" -eq 0 ]]; then
       check_setup "$headless"
     fi

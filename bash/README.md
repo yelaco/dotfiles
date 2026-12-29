@@ -49,6 +49,13 @@ Without the flag, existing Hyprland links are left alone, including on uninstall
 `--uninstall --hypr` removes **all** managed links including Bash and apps.
 It does not restore backups.
 
+### Optional SDDM panorama
+
+Use `./bash/install.sh --sddm` for the full setup including Hyprland and
+the calibrated three-display login screen. See the
+[installation and rollback guide](../config/sddm/panorama/README.md).
+The regular installer and `--hypr` leave SDDM alone.
+
 ## Updating
 
 ```bash

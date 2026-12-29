@@ -31,4 +31,5 @@ done
 for name in "${screens[@]}"; do
   ln -sfnT "$dir/$name.png" "$rofi/.current_wallpaper_$name"
 done
+"$(dirname "$0")/SyncLoginWallpaper.sh" || echo "SDDM wallpaper sync failed" >&2
 echo "Panorama applied. Images and previous wallpaper paths saved in $dir"

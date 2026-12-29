@@ -8,7 +8,8 @@ Personal cross-platform dotfiles for Linux, WSL, and macOS, designed for both on
 - [`bash/`](bash/README.md) — Unified, modular Bash configuration (`bashrc`, `bash_profile`, `bash_logout`, `blerc`, `completions/`, `conf.d/*.bash`), [`bash/install.sh`](bash/install.sh), and [`bash/update.sh`](bash/update.sh)
 - `config/` — Shared XDG app configs:
   - **Linked by `bash/install.sh`**: `starship`, `eza` (Catppuccin Mocha), `kitty` (custom kittens + Catppuccin Mocha), `nvim` (LazyVim + Kitty navigation)
-  - **Additional configs**: `alacritty`, `foot`, `opencode`, `sddm`, `spicetify`, `vimiumc`, `yazi`, `zathura`, `zed`
+  - [SDDM panorama](config/sddm/panorama/README.md) with `./bash/install.sh --sddm`
+  - **Additional configs**: `alacritty`, `foot`, `opencode`, `spicetify`, `vimiumc`, `yazi`, `zathura`, `zed`
 - `linux/` — Linux desktop configs ([`linux/hypr/PORTABILITY.md`](linux/hypr/PORTABILITY.md))
 - `wsl/` — WSL-specific extras
 - `macos/` — macOS Zsh setup (`.zshrc`, `.zshenv`, `.zsh/`)

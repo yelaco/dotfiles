@@ -1,0 +1,10 @@
+#!/bin/sh
+# Preserve the distribution setup and only arrange the known three-output layout.
+/usr/share/sddm/scripts/Xsetup
+outputs=$(/usr/bin/xrandr --query) || exit 0
+for output in HDMI-A-0 DisplayPort-2 DisplayPort-1; do
+    printf '%s\n' "$outputs" | /usr/bin/grep -q "^$output connected " || exit 0
+done
+/usr/bin/xrandr --output HDMI-A-0 --mode 1920x1080 --rotate right --pos 0x0 \
+    --output DisplayPort-2 --mode 2560x1440 --primary --pos 1080x40 \
+    --output DisplayPort-1 --mode 1920x1080 --pos 3640x220 || exit 0

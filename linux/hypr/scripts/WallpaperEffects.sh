@@ -69,6 +69,7 @@ persist_wallpaper_state() {
     if [[ -n "$focused_monitor" ]]; then
         cp -f "$source_wallpaper" "$per_monitor_wallpaper_current" || true
         ln -sf "$source_wallpaper" "$per_monitor_wallpaper_link" || true
+        "$SCRIPTSDIR/SyncLoginWallpaper.sh" "$focused_monitor" || echo "SDDM wallpaper sync failed" >&2
     fi
 }
 
