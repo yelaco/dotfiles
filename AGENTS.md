@@ -12,7 +12,7 @@ Instructions for AI coding agents installing, verifying, or modifying `yelaco/do
 | `config/kitty/` | Kitty terminal config, Catppuccin Mocha theme, Which-Key, session/window pickers, and alias browser kittens | Yes (`~/.config/kitty`) |
 | `config/nvim/` | LazyVim / Neovim config + `kitty-navigation.lua` | Yes (`~/.config/nvim`) |
 | `config/*` (others) | Additional app configs (`alacritty`, `foot`, `opencode`, `sddm`, `spicetify`, `vimiumc`, `yazi`, `zathura`, `zed`) | No (manual copy/link only if requested) |
-| [`linux/hypr/`](linux/hypr/PORTABILITY.md) | Hyprland 0.57.1 Lua desktop config (see `linux/hypr/PORTABILITY.md`) | No |
+| [`linux/hypr/`](linux/hypr/PORTABILITY.md) | Hyprland 0.57.1 Lua desktop config (see `linux/hypr/PORTABILITY.md`) | Selective links with `--hypr` |
 | `macos/` | macOS Zsh setup (`.zshrc`, `.zshenv`, `.zsh/`) | No |
 
 > **Deprecated / Removed:** `tmux` and `synth-shell` are intentionally **not** used. Kitty manages tabs/splits/sessions directly (with seamless `Ctrl+Shift+H/J/K/L` navigation into Neovim), while `eza`, `bash/conf.d/10-options.bash`, and `bash/conf.d/50-aliases.bash` replace `synth-shell`. Do **not** re-introduce `tmux` auto-attach or `synth-shell` unless explicitly asked.

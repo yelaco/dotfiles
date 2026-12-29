@@ -1,4 +1,18 @@
-Copy the entire folder, including hidden files and symlinks, to `~/.config/hypr`
+For a checkout managed by the dotfiles installer, preview with
+`./bash/install.sh --hypr --dry-run` from the repository root. Review local
+edits before running `./bash/install.sh --hypr`. Check with
+`./bash/install.sh --hypr --check`. A missing `~/.config/hypr` is seeded from
+this directory. An existing installation should already contain the full tree.
+
+The installer links the Lua entry point and modules, scripts, idle and lock
+configs, Waybar layouts, styles and modules, Rofi themes and Wallust templates.
+Wallpaper links, generated colors, theme selectors, machine profile, monitor
+and workspace settings stay local. The portable lock config is the default.
+An existing lock config matching `hyprlock-desktop.conf` retains that variant,
+which requires DP-3 for controls. Switch to the portable `hyprlock.conf`
+before moving that setup to a machine without DP-3.
+
+For a standalone installation, copy the entire folder, including hidden files and symlinks, to `~/.config/hypr`
 on the laptop. Back up any existing destination folder first. Use the standard
 `~/.config` location: several inherited scripts still require it.
 

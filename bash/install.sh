@@ -41,6 +41,38 @@ CONFIG_LINKS=(
   "nvim:config/nvim"
 )
 
+# Keep generated palettes, wallpaper links, selectors and display settings local.
+configure_hypr_links() {
+  local root="$CONFIG_HOME/hypr" src="$REPO_DIR/linux/hypr" path
+  local lock=hyprlock.conf
+  local paths=(
+    hyprland.lua lua scripts UserScripts hypridle.conf
+    waybar/configs waybar/style waybar/TopDefault waybar/Modules
+    waybar/ModulesCustom waybar/ModulesGroups waybar/ModulesVertical
+    waybar/ModulesWorkspaces rofi/themes wallust/templates
+  )
+
+  if [[ "$CONFIG_HOME" != "$HOME/.config" ]]; then
+    echo "ERROR: Hyprland scripts require ~/.config/hypr" >&2
+    return 1
+  fi
+  for path in "$root" "$root"/{waybar,rofi,wallust}; do
+    if [[ -L "$path" || ( -e "$path" && ! -d "$path" ) ]]; then
+      echo "ERROR: expected a local directory at $path" >&2
+      return 1
+    fi
+  done
+
+  # Only retain DP-3-only controls on a desktop already using that layout.
+  if [[ -f "$root/hyprlock.conf" ]] && cmp -s "$root/hyprlock.conf" "$src/hyprlock-desktop.conf"; then
+    lock=hyprlock-desktop.conf
+  fi
+  for path in "${paths[@]}"; do
+    CONFIG_LINKS+=("hypr/$path:linux/hypr/$path")
+  done
+  CONFIG_LINKS+=("hypr/hyprlock.conf:linux/hypr/$lock")
+}
+
 usage() {
   cat <<EOF
 Usage: $(basename "$0") [OPTIONS]
@@ -53,6 +85,7 @@ Strict 4-phase dotfiles installer from $SCRIPT_DIR:
 
 Options:
   (default)     Run all 4 phases strictly
+  --hypr        Include selective ~/.config/hypr links (install, check, uninstall)
   --headless    Do not require kitty binary (still symlinks configs)
   --links-only  Only install/update \$HOME and ~/.config symlinks
   --plugins-only Install or update the forked Bash plugins only
@@ -354,6 +387,18 @@ install_all_links() {
     echo "MKDIR    $CONFIG_HOME"
   fi
 
+  if (( hypr )); then
+    if [[ ! -d "$CONFIG_HOME/hypr" ]]; then
+      echo "COPY     $REPO_DIR/linux/hypr -> $CONFIG_HOME/hypr (initial local defaults)"
+      if (( ! dry_run )); then
+        cp -a "$REPO_DIR/linux/hypr" "$CONFIG_HOME/hypr"
+      fi
+    fi
+    if (( ! dry_run )); then
+      mkdir -p "$CONFIG_HOME/hypr"/{waybar,rofi,wallust}
+    fi
+  fi
+
   for entry in "${CONFIG_LINKS[@]}"; do
     target_name="${entry%%:*}"
     source_rel="${entry#*:}"
@@ -372,6 +417,10 @@ unlink_matching() {
   if [[ -L "$target_path" ]]; then
     current_target="$(readlink "$target_path")"
     if [[ "$current_target" == "$expected_prefix"* ]]; then
+      if (( dry_run )); then
+        echo "UNLINK   $target_path -> $current_target"
+        return 0
+      fi
       rm "$target_path"
       echo "REMOVED  $target_path (was -> $current_target)"
     else
@@ -392,7 +441,11 @@ uninstall_links() {
   done
   for entry in "${CONFIG_LINKS[@]}"; do
     target_name="${entry%%:*}"
-    unlink_matching "$CONFIG_HOME/$target_name" "$REPO_DIR/config/"
+    if [[ "$target_name" == hypr/* ]]; then
+      unlink_matching "$CONFIG_HOME/$target_name" "$REPO_DIR/linux/hypr/"
+    else
+      unlink_matching "$CONFIG_HOME/$target_name" "$REPO_DIR/config/"
+    fi
   done
 }
 
@@ -526,7 +579,7 @@ main() {
   local dry_run=0
   local links_only=0
   local update=0
-  local headless=0
+  local headless=0 hypr=0
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -538,6 +591,9 @@ main() {
       ;;
     --update)
       update=1
+      ;;
+    --hypr)
+      hypr=1
       ;;
     --headless)
       headless=1
@@ -563,6 +619,19 @@ main() {
     esac
     shift
   done
+
+  if (( hypr )) && [[ "$mode" != plugins ]]; then
+    configure_hypr_links
+    if [[ "$mode" == install ]]; then
+      local entry
+      for entry in "${CONFIG_LINKS[@]}"; do
+        if [[ ! -e "$REPO_DIR/${entry#*:}" ]]; then
+          echo "ERROR: missing source path $REPO_DIR/${entry#*:}" >&2
+          return 1
+        fi
+      done
+    fi
+  fi
 
   case "$mode" in
   install)

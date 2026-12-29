@@ -39,6 +39,16 @@ cd ~/dotfiles
 
 `install.sh` enforces a strict gated flow: it installs/verifies all required tools (`git`, `starship`, `eza`, `nvim`, `fastfetch`, and `kitty` on non-headless/non-WSL hosts) and forked plugins (`yelaco/Awesome-Bash-Aliases`, `yelaco/ble.sh`) **first**—aborting if anything is missing—before symlinking `$HOME` Bash files and `~/.config/{starship,eza,kitty,nvim}`. Existing files or directories replaced during install are backed up into `${XDG_STATE_HOME:-$HOME/.local/state}/bash-dotfiles-backup/<timestamp>/`.
 
+### Optional Hyprland links
+
+Run `./bash/install.sh --hypr --dry-run`, then `./bash/install.sh --hypr` and
+`./bash/install.sh --hypr --check`. This includes the normal Bash and app setup.
+The flag requires the standard `~/.config` path and does not install desktop
+packages. See [Hyprland portability](../linux/hypr/PORTABILITY.md) for details.
+Without the flag, existing Hyprland links are left alone, including on uninstall.
+`--uninstall --hypr` removes **all** managed links including Bash and apps.
+It does not restore backups.
+
 ## Updating
 
 ```bash
