@@ -1,0 +1,39 @@
+Navigate
+  h j k l           Scroll left, down, up, right
+  J / K             Next / previous page
+  Ctrl+D / Ctrl+U   Scroll down / up half a page
+  Space / Shift+Space  Scroll down / up a full page
+  gg / G / 12G      First page / last page / page 12
+  H / L             Top / bottom of this page
+  Ctrl+O / Ctrl+I   Jump back / forward
+  ma / 'a           Mark this spot as a / return to it
+
+Search and follow links
+  / or ?            Search forward or backward
+  n / N             Next / previous match
+  f / F / c         Follow a link / show its target / copy its target
+  Tab               Toggle the document outline
+  In the outline    j/k to move, l/h to expand/collapse, Enter to open
+
+Select and copy
+  v                 Place the caret at the current match or first visible text
+  h j k l           Move the caret by character or line
+  w / b / e         Next word / previous word / end of word
+  s                 Type a visible label to jump to a word or select an image
+  v / V             Toggle character / line selection, then move to extend
+  y                 Copy the selection to the system clipboard and exit visual mode
+  yiw / yy          With the caret only, copy this word / line and stay in visual mode
+  gv                Restore the previous selection
+
+View
+  a / s             Fit page / fit width
+  + / - / =         Zoom in / zoom out / reset zoom
+  150=              Set zoom to 150%
+  d / w             Toggle two-page view / single-page mode
+  r / Ctrl+R        Rotate 90 degrees / toggle recoloring
+  F11 / F5          Toggle fullscreen / start presentation
+
+Document
+  o / R             Open a document / reload it
+  :                 Enter a command
+  Esc / q           Cancel / quit

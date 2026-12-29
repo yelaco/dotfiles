@@ -38,11 +38,25 @@ def read_sections(path):
     return {name: '\n'.join(lines).strip('\n').splitlines() for name, lines in sections.items()}
 
 
+def read_apps(directory):
+    apps = {}
+    for path in sorted(directory.glob('*.txt'), key=lambda p: p.name.casefold()):
+        if path.name.startswith('.') or not path.is_file():
+            continue
+        name = ''.join(c for c in path.stem if c.isprintable())
+        try:
+            lines = path.read_text(encoding='utf-8').splitlines()
+        except (OSError, UnicodeError):
+            lines = ['Could not read this sheet. Check file permissions and UTF-8 encoding.']
+        apps[name] = lines or ['This sheet is empty.']
+    return apps
+
+
 class ShortcutSheet(SplitPicker):
     title = 'Kitty shortcut cheat sheet'
     group_name = 'Aliases'
-    shortcut_footer = '←/→ or 1-5  Tab    Ctrl+P/N  Section    PgUp/PgDn  Scroll    /  Search    Esc  Close'
-    shortcut_small_footer = '←/→ or 1-5 · Ctrl+P/N · PgUp/PgDn · / · Esc'
+    shortcut_footer = '←/→ or 1-6  Tab    Ctrl+P/N  Section    PgUp/PgDn  Scroll    /  Search    Esc  Close'
+    shortcut_small_footer = '←/→ or 1-6 · Ctrl+P/N · PgUp/PgDn · / · Esc'
     alias_footer = 'Ctrl+P/N  Alias    Tab  Category    /  Filter    Enter  Insert    Ctrl+E  Command    ←/→  Tab    Esc  Close'
     alias_small_footer = 'Ctrl+P/N · Tab: Cat · /: Filter · Enter/Ctrl+E · ←/→ · Esc'
     query = None
@@ -51,11 +65,14 @@ class ShortcutSheet(SplitPicker):
         super().__init__()
         self.sections = sections
         self.shortcut_section_names = list(sections)
-        self.section_names = [*self.shortcut_section_names, 'Aliases']
+        self.section_names = [*self.shortcut_section_names, 'Aliases', 'Third-party']
+        self.apps = read_apps(Path(config_dir) / 'cheatsheets' / 'third-party')
+        self.app_names = list(self.apps)
+        self.app_index = 0
         self.section_index = max(0, min(initial_section, len(self.section_names) - 1))
         self.previous_section = 0
         self.top_tab_clicks = []
-        self.alias_tab_clicks = []
+        self.subtab_clicks = []
 
         self.alias_loaded = False
         self.alias_entries = []
@@ -74,14 +91,22 @@ class ShortcutSheet(SplitPicker):
 
     @property
     def is_alias_tab(self):
-        return self.section_index == len(self.section_names) - 1
+        return self.section_index == len(self.shortcut_section_names)
+
+    @property
+    def is_app_tab(self):
+        return self.section_index == len(self.shortcut_section_names) + 1
 
     @property
     def footer(self):
+        if self.is_app_tab and self.query is None:
+            return 'Tab / Shift+Tab  App    ←/→ or 1-6  Section    PgUp/PgDn  Scroll    /  Search    Esc  Close'
         return self.alias_footer if self.is_alias_tab else self.shortcut_footer
 
     @property
     def small_footer(self):
+        if self.is_app_tab and self.query is None:
+            return 'Tab: App · ←/→ · PgUp/PgDn · / · Esc'
         return self.alias_small_footer if self.is_alias_tab else self.shortcut_small_footer
 
     @property
@@ -209,7 +234,7 @@ class ShortcutSheet(SplitPicker):
         for idx, cat in enumerate(self.alias_categories):
             label = f' {cat} ({counts.get(cat, 0)}) '
             specs.append((idx, label, wcswidth(label)))
-        self._render_tab_bar(2, specs, self.alias_category_index, width, self.alias_tab_clicks)
+        self._render_tab_bar(2, specs, self.alias_category_index, width, self.subtab_clicks)
 
     def _draw_alias_search_bar(self, width):
         prompt = ' / '
@@ -233,6 +258,11 @@ class ShortcutSheet(SplitPicker):
             return self._alias_detail_rows(width)
 
         if self.query is None:
+            if self.is_app_tab:
+                if not self.app_names:
+                    return 'Third-party', text_rows(['Add a .txt file in ~/.config/kitty/cheatsheets/third-party/'], width)
+                name = self.app_names[self.app_index]
+                return name, text_rows(self.apps[name], width)
             name = self.shortcut_section_names[self.section_index]
             return name, text_rows(self.sections[name], width)
 
@@ -244,6 +274,10 @@ class ShortcutSheet(SplitPicker):
             matches = [line for line in section if query in line.casefold()]
             if matches:
                 lines.extend([name, *matches, ''])
+        for name, section in self.apps.items():
+            matches = section if query in name.casefold() else [line for line in section if query in line.casefold()]
+            if matches:
+                lines.extend([f'Third-party · {name}', *matches, ''])
         return f'Search · {self.query}', text_rows(lines or ['No matches'], width)
 
     def _alias_detail_rows(self, width):
@@ -304,7 +338,7 @@ class ShortcutSheet(SplitPicker):
         width = max(1, self.screen_size.cols - 1)
         self.click_rows.clear()
         self.top_tab_clicks.clear()
-        self.alias_tab_clicks.clear()
+        self.subtab_clicks.clear()
         self.detail_height = 0
         self.cmd.clear_screen()
 
@@ -334,7 +368,12 @@ class ShortcutSheet(SplitPicker):
             if width >= 8 and height >= 4:
                 if self.query is None:
                     self._draw_top_tabs(width)
-                    self.details_panel(0, 2, width, height - 1)
+                    if self.is_app_tab and len(self.app_names) > 1 and height >= 5:
+                        specs = [(i, f' {name} ', wcswidth(name) + 2) for i, name in enumerate(self.app_names)]
+                        self._render_tab_bar(2, specs, self.app_index, width, self.subtab_clicks)
+                        self.details_panel(0, 3, width, height - 2)
+                    else:
+                        self.details_panel(0, 2, width, height - 1)
                 else:
                     self.details_panel(0, 1, width, height)
             elif height >= 1:
@@ -386,6 +425,12 @@ class ShortcutSheet(SplitPicker):
         else:
             self.set_section(index % len(self.section_names))
 
+    def set_app(self, index):
+        if self.app_names:
+            self.app_index = index % len(self.app_names)
+            self.detail_offset = 0
+            self.draw()
+
     def switch_alias_category(self, delta):
         if not self.alias_categories:
             return
@@ -427,7 +472,7 @@ class ShortcutSheet(SplitPicker):
                     self.draw()
                 elif text == 'q':
                     self.quit_loop(0)
-                elif text in ('1', '2', '3', '4', '5'):
+                elif text in ('1', '2', '3', '4', '5', '6'):
                     self.set_section(int(text) - 1)
             return
 
@@ -444,7 +489,7 @@ class ShortcutSheet(SplitPicker):
                 self.draw()
             elif text == 'q':
                 self.quit_loop(0)
-            elif text in ('1', '2', '3', '4', '5'):
+            elif text in ('1', '2', '3', '4', '5', '6'):
                 self.set_section(int(text) - 1)
 
     def on_key(self, event):
@@ -483,7 +528,11 @@ class ShortcutSheet(SplitPicker):
                 super().on_key(event)
             return
 
-        if self.query is not None and event.matches('backspace'):
+        if self.is_app_tab and self.query is None and event.matches('tab'):
+            self.set_app(self.app_index + 1)
+        elif self.is_app_tab and self.query is None and event.matches('shift+tab'):
+            self.set_app(self.app_index - 1)
+        elif self.query is not None and event.matches('backspace'):
             self.query = self.query[:-1]
             self.detail_offset = 0
             self.draw()
@@ -504,10 +553,13 @@ class ShortcutSheet(SplitPicker):
                     if left <= event.cell_x < right:
                         self.set_section(tab_idx)
                         return
-            elif self.is_alias_tab and event.cell_y == 2:
-                for left, right, cat_idx in self.alias_tab_clicks:
+            elif event.cell_y == 2:
+                for left, right, cat_idx in self.subtab_clicks:
                     if left <= event.cell_x < right:
-                        self.set_alias_category(cat_idx)
+                        if self.is_alias_tab:
+                            self.set_alias_category(cat_idx)
+                        else:
+                            self.set_app(cat_idx)
                         return
         super().on_click(event)
 

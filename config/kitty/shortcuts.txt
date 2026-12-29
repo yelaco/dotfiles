@@ -1,13 +1,17 @@
 KITTY SHORTCUTS
 
-Choose a tab with ←/→, 1–5, or Ctrl+P/Ctrl+N. Page through it with PgUp/PgDn.
+Choose a tab with ←/→, 1–6, or Ctrl+P/Ctrl+N. Page through it with PgUp/PgDn.
 Search with /. Close with q or Esc. Tab 5 (Aliases) lets you browse & insert shell aliases (Tab for category, / to filter, Enter / Ctrl+E to insert).
+
+Tab 6 (Third-party) uses Tab / Shift+Tab to switch apps. Add one UTF-8 file per app
+in ~/.config/kitty/cheatsheets/third-party/ and reopen the sheet. The filename
+without .txt becomes the app name. Use Zathura.txt as an example.
 
 CUSTOM SHORTCUTS
 Press Ctrl+A, release it, then press the key shown below.
 
   Space           Open the Which Key menu
-  ?               Open this cheat sheet
+  ?               Open this cheat sheet (6 for third-party apps)
   a               Browse and search shell aliases
   c               New tab in the current directory
   w               Pick a tab with a preview
