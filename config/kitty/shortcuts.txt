@@ -13,6 +13,11 @@ Press Ctrl+A, release it, then press the key shown below.
   Space           Open the Which Key menu
   ?               Open this cheat sheet (6 for third-party apps)
   a               Browse and search shell aliases
+  m               Monitor studio · Tab display, ←/→ adjust, Enter apply, p presets, t schedule
+                  In Presets, e edits saved values, n creates a preset, d deletes it.
+                  Use ←/→ for 1%, +/- for 5%, s to save or Esc to cancel.
+                  Enter on the preset list applies it. s there captures the Controls sliders.
+                  Tab changes display or selects all. Day and Night share start times.
   c               New tab in the current directory
   w               Pick a tab with a preview
   Shift+W         Open Windows and Tabs management
@@ -56,6 +61,7 @@ to select a row and PgUp/PgDn to scroll the preview.
   y               Copy text and open links
   s               Manage saved session layouts
   A               Browse and search shell aliases
+  m               Monitor studio · controls, presets and schedule
   a               Open the full Kitty command palette
 
 BUILT-IN KITTY SHORTCUTS

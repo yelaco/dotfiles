@@ -21,6 +21,7 @@ MENUS = {
         ('P', 'Toggle floating terminal', 'shift+p'),
         ('?', 'Show shortcut cheat sheet', 'shift+slash'),
         ('A', 'Browse shell aliases', 'a'),
+        ('m', 'Monitor studio · controls, presets and schedule', 'm'),
         ('a', 'Search all Kitty actions', '!command_palette'),
     ),
     'Windows and tabs': (
