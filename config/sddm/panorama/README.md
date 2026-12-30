@@ -10,7 +10,7 @@ From the dotfiles checkout, run these as the desktop user.
 
 This runs the full Bash and Hyprland installer. The extra SDDM step needs
 an existing X11 SDDM installation with its Qt 6 greeter, Qt Quick Controls,
-Qt Multimedia, Qt Virtual Keyboard, XRandR, ImageMagick, file and flock.
+Qt Multimedia, Qt Virtual Keyboard, ImageMagick, file and flock.
 It requests sudo for system files on a fresh installation or repair.
 It leaves authentication and running sessions alone. Check placement and
 keyboard focus at your next normal login.
@@ -21,7 +21,7 @@ With the local Hyprland machine profile set to `auto`, the installer skips
 the panorama on laptops, machines with built-in panels and other layouts.
 It checks the following models and connectors on a single graphics card.
 
-| Position | Model | Hyprland | Xorg | Size and origin |
+| Position | Model | Hyprland | Xorg | Hyprland size and origin |
 |---|---|---|---|---|
 | Left | 241G | HDMI-A-1 | HDMI-A-0 | 1080×1920 at 0,0, rotated right |
 | Center | PA278QV | DP-3 | DisplayPort-2 | 2560×1440 at 1080,40 |
@@ -33,8 +33,10 @@ configuration. The repository's monitor and workspace defaults seed fresh
 installs. Existing local monitor and workspace files are preserved.
 The local `~/.config/hypr/UserConfigs/machine-profile` values `desktop` and
 `laptop` explicitly force or skip installation. Use `desktop` only for this
-connector mapping. Xsetup runs the distribution hook and skips rearrangement
-if any expected output is missing. Login controls appear on the center display
+connector mapping. SDDM keeps Xorg’s initial screen positions. The theme
+chooses each crop by connector and rotates the left image when Xorg reports
+a landscape screen. This keeps the login views separate even when Xorg
+enumerates the monitors in a different order from their physical positions. Login controls appear on the center display
 with a fallback when it is absent.
 
 ## Wallpapers

@@ -73,8 +73,11 @@ legacy() {
 }
 
 verify_system() {
+    cmp -s Xsetup "$hook" && [[ -x "$hook" ]] && verify_theme
+}
+
+verify_theme() {
     local file
-    cmp -s Xsetup "$hook" && [[ -x "$hook" ]] || return 1
     cmp -s panorama.conf "$conf" || legacy || return 1
     for file in theme/{Main.qml,theme.conf,metadata.desktop,Assets/*,Components/*}; do
         diff -qZB "$file" "$theme/${file#theme/}" >/dev/null 2>&1 || return 1
@@ -86,7 +89,7 @@ verify_system() {
 
 preflight() {
     local tool
-    for tool in xrandr sddm-greeter-qt6 magick file flock; do
+    for tool in sddm-greeter-qt6 magick file flock; do
         command -v "$tool" >/dev/null || fail "missing $tool"
     done
     if [[ -f "$main" ]] && grep -Eq '^[[:space:]]*Current[[:space:]]*=' "$main" &&
@@ -103,16 +106,29 @@ preflight() {
 }
 
 managed_layout() {
-    # Accept the original one-shot Xsetup only for the known manual installation.
+    # Accept only known versions of the managed display hook.
     local old=0d950e66dbd1f709efb670376e89419e1f4ebe0497bbe49e01660a3bc162b410
-    [[ -f "$state/enabled" && -f "$hook" ]] &&
-        { cmp -s Xsetup "$hook" || [[ $(sha256sum "$hook") == "$old "* ]]; } &&
+    local previous=9984568c4379bbc43cf2d5cab5ac3144be199bc2185cffddad0be76fb492f38f
+    [[ -f "$state/enabled" && -f "$hook" ]] || return 1
+    local digest
+    digest=$(sha256sum "$hook")
+    { cmp -s Xsetup "$hook" || [[ $digest == "$old "* || $digest == "$previous "* ]]; } &&
         { cmp -s panorama.conf "$conf" || cmp -s <(head -n2 panorama.conf) "$conf"; }
 }
 
 install_system() {
     if verify_system; then
         echo "OK       Existing panorama installation"
+        return
+    fi
+    if managed_layout && verify_theme; then
+        # A layout-only fix must leave the login theme and synced crops intact.
+        local prior
+        prior=$(sudo mktemp /etc/sddm-panorama-Xsetup.before.XXXXXXXX)
+        sudo cp -p "$hook" "$prior"
+        echo "Previous layout saved in $prior"
+        sudo install -m755 Xsetup "$hook"
+        verify_system || fail 'Could not verify the updated display hook'
         return
     fi
     # Stage the replacement before moving the old theme. Restore on a failed switch.
@@ -183,7 +199,13 @@ case ${1:-check} in
     plan)
         preflight
         echo "SDDM     Three-monitor panorama, center login, per-output wallpaper sync"
-        if ! verify_system; then echo "SYSTEM   Back up theme and install X11 setup and drop-in via sudo"; fi
+        if ! verify_system; then
+            if managed_layout && verify_theme; then
+                echo "SYSTEM   Back up and replace only the SDDM display hook via sudo"
+            else
+                echo "SYSTEM   Back up theme and install X11 setup and drop-in via sudo"
+            fi
+        fi
         ;;
     install)
         preflight
