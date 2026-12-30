@@ -103,7 +103,10 @@ preflight() {
 }
 
 managed_layout() {
-    [[ -f "$state/enabled" ]] && cmp -s Xsetup "$hook" &&
+    # Accept the original one-shot Xsetup only for the known manual installation.
+    local old=0d950e66dbd1f709efb670376e89419e1f4ebe0497bbe49e01660a3bc162b410
+    [[ -f "$state/enabled" && -f "$hook" ]] &&
+        { cmp -s Xsetup "$hook" || [[ $(sha256sum "$hook") == "$old "* ]]; } &&
         { cmp -s panorama.conf "$conf" || cmp -s <(head -n2 panorama.conf) "$conf"; }
 }
 
@@ -123,7 +126,11 @@ install_system() {
     sudo cp -R -- theme/. "$stage/"
     sudo chmod 755 "$stage"
     sudo chown "$(id -u):$(id -g)" "$stage/Backgrounds"
-    sudo install -d -m755 "$backup"
+    if [[ ! -d "$backup" ]]; then
+        sudo install -d -m755 "$backup"
+        if [[ -f "$hook" ]]; then sudo cp -p "$hook" "$backup/Xsetup"; fi
+        if [[ -f "$conf" ]]; then sudo cp -p "$conf" "$backup/panorama.conf"; fi
+    fi
     if [[ -e "$theme" || -L "$theme" ]]; then
         sudo mv -T "$theme" "$saved"
     fi
@@ -155,6 +162,8 @@ undo() {
         if [[ -e "$backup/theme" || -L "$backup/theme" ]]; then
             sudo mv -T "$backup/theme" "$theme"
         fi
+        if [[ -f "$backup/Xsetup" ]]; then sudo cp -p "$backup/Xsetup" "$hook"; fi
+        if [[ -f "$backup/panorama.conf" ]]; then sudo cp -p "$backup/panorama.conf" "$conf"; fi
         sudo mv -T "$backup" "$backup.$(date +%s)"
     fi
     if [[ -f "$state/enabled" ]]; then unlink "$state/enabled"; fi

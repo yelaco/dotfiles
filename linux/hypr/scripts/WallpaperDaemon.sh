@@ -8,13 +8,17 @@
 # Start wallpaper daemon, preferring awww with swww fallback
 
 SCRIPTSDIR="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts"
-if [ "${1:-}" = "--restore-outputs" ]; then
+if [[ ${1:-} == --restore-* ]]; then
   WALLPAPER_SKIP_CACHE_MIGRATION=1
 fi
 # shellcheck source=/dev/null
 . "$SCRIPTSDIR/WallpaperCmd.sh"
 
-wallpaper_ensure_daemon
+# Only startup and explicit restores should launch a daemon. Hyprland also
+# emits config.reloaded during offline config verification.
+if [[ ${1:-} != --restore-missing ]]; then
+  wallpaper_ensure_daemon || { echo "Wallpaper daemon unavailable" >&2; exit 1; }
+fi
 
 wallpaper_link="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/rofi/.current_wallpaper"
 wallpaper_current="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/wallpaper_effects/.wallpaper_current"
@@ -168,6 +172,49 @@ apply_wallpaper_for_monitor() {
 
   return 1
 }
+
+# A monitor can disappear after the startup pass, then return as a new
+# Wayland output. Wait for the wallpaper daemon to register its new surface.
+restore_missing() {
+  local monitor link query status attempt
+  local -a pending=() next=()
+  local failed=0
+  sleep 0.4
+  "$WWW_CMD" query >/dev/null 2>&1 || return 0
+  while IFS= read -r monitor; do
+    [[ -n $monitor ]] || continue
+    link="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/rofi/.current_wallpaper_$monitor"
+    [[ -f $link ]] && pending+=("$monitor")
+  done < <(get_monitors)
+  for attempt in {1..30}; do
+    (( ${#pending[@]} )) || break
+    next=()
+    query=$("$WWW_CMD" query 2>/dev/null) || query=
+    for monitor in "${pending[@]}"; do
+      # awww prefixes the output with its namespace. swww omits it.
+      status=$(awk -v name="$monitor" '{
+        for (i=1; i<=NF; i++) if ($i == name ":") { print; exit }
+      }' <<< "$query")
+      if [[ -z $status ]]; then
+        next+=("$monitor")
+      elif [[ $status != *"image: "* ]]; then
+        apply_wallpaper_for_monitor "$monitor" restore || failed=1
+      fi
+    done
+    pending=("${next[@]}")
+    (( ${#pending[@]} )) && sleep 0.15
+  done
+  for monitor in "${pending[@]}"; do
+    printf 'Wallpaper output did not appear: %s\n' "$monitor" >&2
+    failed=1
+  done
+  return "$failed"
+}
+
+if [[ ${1:-} == --restore-missing ]]; then
+  restore_missing
+  exit $?
+fi
 
 if [ "${1:-}" = "--restore-outputs" ]; then
   shift

@@ -45,6 +45,7 @@ Pane {
         }
     }
 
+    readonly property bool rotateCrop: (Screen.name === "HDMI-A-0" || Screen.name === "HDMI-A-1") && width > height
     height: Screen.height || config.ScreenHeight
     width: Screen.width || config.ScreenWidth
     padding: config.ScreenPadding
@@ -110,6 +111,19 @@ Pane {
             color: config.FormBackgroundColor
             visible: root.showMainControls && config.HaveFormBackground == "true"
             opacity: config.PartialBlur == "true" ? 0.3 : 1
+        }
+
+        // Fade into the landscape without a hard edge across the horizon.
+        Rectangle {
+            anchors.fill: parent
+            visible: root.showMainControls
+            z: 1
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: "#BA101316" }
+                GradientStop { position: 0.24; color: "#A6101316" }
+                GradientStop { position: 0.52; color: "#00101316" }
+            }
         }
 
         LoginForm {
@@ -246,8 +260,10 @@ Pane {
                 anchors.fill: parent
             }
 
-            height: parent.height
-            width: config.HaveFormBackground == "true" && config.FormPosition != "center" && config.PartialBlur != "true" ? parent.width - formBackground.width : parent.width
+            rotation: root.rotateCrop ? 90 : 0
+            anchors.centerIn: root.rotateCrop ? parent : undefined
+            height: root.rotateCrop ? parent.width : parent.height
+            width: root.rotateCrop ? parent.height : config.HaveFormBackground == "true" && config.FormPosition != "center" && config.PartialBlur != "true" ? parent.width - formBackground.width : parent.width
             anchors.left: leftleft || leftcenter ? formBackground.right : undefined
             anchors.right: rightright || rightcenter ? formBackground.left : undefined
 

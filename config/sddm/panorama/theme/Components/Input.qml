@@ -236,7 +236,7 @@ Column {
 
             background: Rectangle {
                 color: config.LoginFieldBackgroundColor
-                opacity: 0.2
+                opacity: 0.82
                 border.color: "transparent"
                 border.width: parent.activeFocus ? 2 : 1
                 radius: config.RoundCorners || 0
@@ -364,7 +364,7 @@ Column {
 
             background: Rectangle {
                 color: config.PasswordFieldBackgroundColor
-                opacity: 0.2
+                opacity: 0.82
                 border.color: "transparent"
                 border.width: parent.activeFocus ? 2 : 1
                 radius: config.RoundCorners || 0
@@ -429,14 +429,14 @@ Column {
                 font.family: root.font.family
                 color: config.LoginButtonTextColor
                 text: parent.text
-                opacity: 0.5
+                opacity: 0.95
             }
 
             background: Rectangle {
                 id: buttonBackground
 
                 color: config.LoginButtonBackgroundColor
-                opacity: 0.2
+                opacity: 0.82
                 radius: config.RoundCorners || 0
             }
 

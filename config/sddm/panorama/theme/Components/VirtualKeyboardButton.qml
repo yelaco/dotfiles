@@ -29,7 +29,7 @@ Item {
             id: virtualKeyboardButtonText
 
             text: config.TranslateVirtualKeyboardButtonOff || "Virtual Keyboard (off)"
-            font.pointSize: root.font.pointSize * 0.8
+            font.pointSize: root.font.pointSize
             font.family: root.font.family
             color: parent.visualFocus ? config.HoverVirtualKeyboardButtonTextColor : config.VirtualKeyboardButtonTextColor
         }

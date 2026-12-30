@@ -45,6 +45,14 @@ if not use_desktop then
     hl.workspace_rule({ workspace = "1", layout = "dwindle", default = true })
     return
 end
+-- HDMI can reconnect just after login. Restore only blank surfaces, leaving
+-- other displays and their current wallpaper selections alone.
+local function restore_missing_wallpapers()
+    hl.exec_cmd([[~/.config/hypr/scripts/WallpaperDaemon.sh --restore-missing]])
+end
+hl.on("monitor.added", restore_missing_wallpapers)
+hl.on("config.reloaded", restore_missing_wallpapers)
+
 local main_output = "DP-3"
 local side_outputs = { ["HDMI-A-1"] = true, ["DP-2"] = true }
 -- Keep Movie mode through config reloads and reset it in a new session.

@@ -46,7 +46,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
 
                 text: model.name
-                font.pointSize: root.font.pointSize * 0.8
+                font.pointSize: root.font.pointSize
                 font.family: root.font.family
                 color: config.DropdownTextColor
             }
@@ -67,7 +67,7 @@ Item {
 
             text: (config.TranslateSessionSelection || "Session") + " (" + selectSession.currentText + ")"
             color: config.SessionButtonTextColor
-            font.pointSize: root.font.pointSize * 0.8
+            font.pointSize: root.font.pointSize
             font.family: root.font.family
 
             Keys.onReleased: parent.popup.open()
